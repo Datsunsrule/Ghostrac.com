@@ -106,7 +106,13 @@
     <p class="footer-logo">GHOSTRAC</p>
     <p class="footer-url">GHOSTRAC.COM</p>
     <p class="footer-copy">© 2026 &nbsp;·&nbsp; FOR ENTERTAINMENT PURPOSES ONLY</p>
-    <p class="footer-copy"><a href="/privacy" style="color: var(--green-dim); text-decoration: underline;">PRIVACY POLICY</a></p>
+    <p class="footer-copy" style="display:flex;align-items:center;gap:10px;justify-content:center;">
+      <a href="/privacy" style="color: var(--green-dim); text-decoration: underline;">PRIVACY POLICY</a>
+      <button onclick="navigator.clipboard.writeText('https://ghostrac.com/privacy').then(function(){this.textContent='COPIED';setTimeout(function(t){t.textContent='COPY URL'},1500,this)}.bind(this))"
+        style="background:none;border:1px solid var(--green-dim);color:var(--green-dim);font-family:'Courier New',monospace;font-size:9px;letter-spacing:2px;padding:3px 8px;cursor:pointer;transition:color 0.2s,border-color 0.2s;"
+        onmouseover="this.style.color='var(--green)';this.style.borderColor='var(--green)'"
+        onmouseout="this.style.color='var(--green-dim)';this.style.borderColor='var(--green-dim)'">COPY URL</button>
+    </p>
   </footer>
 
 </body>
