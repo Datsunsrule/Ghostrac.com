@@ -864,7 +864,36 @@ function initAudio(){if(ac)return;try{ac=new (window.AudioContext||window.webkit
  pre.connect(hp);hp.connect(sh_);sh_.connect(pk);pk.connect(lp);lp.connect(post);post.connect(ac.destination);post.connect(cv_);cv_.connect(wet);wet.connect(ac.destination);ac.gIn=pre}
 function pluck(f,dur=2.4){const sr=ac.sampleRate,n=sr*dur|0,b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),N=Math.max(2,Math.round(sr/f)),ring=new Float32Array(N);for(let i=0;i<N;i++)ring[i]=Math.random()*2-1;let ix=0;for(let i=0;i<n;i++){const a=ring[ix],c=ring[(ix+1)%N];ring[ix]=(a+c)*.5*.9965;d[i]=a;ix=(ix+1)%N}return b}
 const CH=[[82.41,123.47,164.81],[98,146.83,196],[110,164.81,220],[82.41,123.47,164.81],[130.81,196,261.63],[146.83,220,293.66]];
-function strum(){initAudio();if(!ac)return;if(ac.state==='suspended')ac.resume();const ch=CH[chordI++%CH.length],t=ac.currentTime;ch.forEach((f,i)=>{const s=ac.createBufferSource();s.buffer=pluck(f);const g=ac.createGain();g.gain.value=.5;s.connect(g);g.connect(ac.gIn);s.start(t+i*.014)});strumT=1}
+// ---------- grid-room guitar: hollow, synthy, through a chorus/phaser/ping-pong pedal chain
+let gfx=null;
+function gridPedal(){if(gfx)return gfx;const inp=ac.createGain();inp.gain.value=1;
+ const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=140;
+ const dr=ac.createWaveShaper(),cu=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;cu[i]=Math.tanh(x*2.2)}dr.curve=cu;dr.oversample='2x';
+ const scoop=ac.createBiquadFilter();scoop.type='peaking';scoop.frequency.value=650;scoop.Q.value=.9;scoop.gain.value=-10;
+ const air=ac.createBiquadFilter();air.type='peaking';air.frequency.value=2100;air.Q.value=1.2;air.gain.value=6;
+ const top=ac.createBiquadFilter();top.type='lowpass';top.frequency.value=6500;
+ inp.connect(hp);hp.connect(dr);dr.connect(scoop);scoop.connect(air);air.connect(top);
+ // phaser: 4 swept allpasses
+ let ph=top;const pl=ac.createOscillator();pl.frequency.value=.32;const pd=ac.createGain();pd.gain.value=700;pl.connect(pd);pl.start();
+ for(let i=0;i<4;i++){const a=ac.createBiquadFilter();a.type='allpass';a.frequency.value=500+i*350;a.Q.value=.7;pd.connect(a.frequency);ph.connect(a);ph=a}
+ const phMix=ac.createGain();phMix.gain.value=.7;top.connect(phMix);ph.connect(phMix);
+ // stereo chorus
+ const mrg=ac.createChannelMerger(2),dry=ac.createGain();dry.gain.value=.6;phMix.connect(dry);dry.connect(mrg,0,0);dry.connect(mrg,0,1);
+ [[.011,0,.83],[.017,1,.61]].forEach(([b,ch,r])=>{const d=ac.createDelay(.05);d.delayTime.value=b;const l=ac.createOscillator();l.frequency.value=r;const lg=ac.createGain();lg.gain.value=.0035;l.connect(lg);lg.connect(d.delayTime);l.start();const g=ac.createGain();g.gain.value=.75;phMix.connect(d);d.connect(g);g.connect(mrg,0,ch)});
+ const out=ac.createGain();out.gain.value=.5;mrg.connect(out);out.connect(ac.destination);
+ // ping-pong delay, dotted 8th at 128 BPM
+ const dl=ac.createDelay(1),dr2=ac.createDelay(1);dl.delayTime.value=dr2.delayTime.value=.3516;const fb=ac.createGain();fb.gain.value=.42;const dlp=ac.createBiquadFilter();dlp.type='lowpass';dlp.frequency.value=2600;
+ const send=ac.createGain();send.gain.value=.42;out.connect(send);send.connect(dl);dl.connect(dr2);dr2.connect(dlp);dlp.connect(fb);fb.connect(dl);
+ const pm=ac.createChannelMerger(2),pg=ac.createGain();pg.gain.value=.8;dl.connect(pm,0,0);dr2.connect(pm,0,1);pm.connect(pg);pg.connect(ac.destination);
+ // big glassy hall
+ const cv=ac.createConvolver(),L=ac.sampleRate*2.8|0,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6)}cv.buffer=ir;
+ const rv=ac.createGain();rv.gain.value=.34;out.connect(cv);pg.connect(cv);cv.connect(rv);rv.connect(ac.destination);
+ return gfx=inp}
+function strumGrid(ch){const inp=gridPedal(),t=ac.currentTime;ch.forEach((f,i)=>{const t0=t+i*.028;
+ const fl=ac.createBiquadFilter();fl.type='lowpass';fl.Q.value=7;fl.frequency.setValueAtTime(260,t0);fl.frequency.exponentialRampToValueAtTime(3800,t0+.07);fl.frequency.exponentialRampToValueAtTime(700,t0+1.1);fl.connect(inp);
+ const s=ac.createBufferSource();s.buffer=pluck(f,2.6);const g=ac.createGain();g.gain.value=.34;s.connect(g);g.connect(fl);s.start(t0);
+ [[f*2,'square',-7],[f*2,'sawtooth',7],[f,'triangle',0]].forEach(([fr,ty,dt],j)=>{const o=ac.createOscillator();o.type=ty;o.frequency.value=fr;o.detune.value=dt;const e=ac.createGain();const pk=j===2?.07:.045;e.gain.setValueAtTime(0,t0);e.gain.linearRampToValueAtTime(pk,t0+.006);e.gain.exponentialRampToValueAtTime(pk*.35,t0+.35);e.gain.exponentialRampToValueAtTime(.0001,t0+2.2);o.connect(e);e.connect(fl);o.start(t0);o.stop(t0+2.3)})});strumT=1}
+function strum(){initAudio();if(!ac)return;if(ac.state==='suspended')ac.resume();if(inMirror&&!inWorld){strumGrid(CH[chordI++%CH.length]);return}const ch=CH[chordI++%CH.length],t=ac.currentTime;ch.forEach((f,i)=>{const s=ac.createBufferSource();s.buffer=pluck(f);const g=ac.createGain();g.gain.value=.5;s.connect(g);g.connect(ac.gIn);s.start(t+i*.014)});strumT=1}
 // ---------- boombox music: an original 128 BPM synth-pop loop, spatialised at the boombox
 const BOOM=new THREE.Vector3(-1.9,.95,1.37);let musicOn=true,mus=null;
 function startMusic(){if(!ac||mus)return;const out=ac.createGain();out.gain.value=.55;const pan=ac.createPanner();pan.panningModel='HRTF';pan.distanceModel='inverse';pan.refDistance=1;pan.rolloffFactor=1.1;
@@ -1052,7 +1081,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  const moving=Math.hypot(dx,dz)>1e-4;P.bob+=moving?dt*(run?11:7.5):0;P.cur+=((P.crouch?.95:P.eye)-P.cur)*Math.min(1,dt*7);
  const bob=moving?Math.sin(P.bob)*.022:0;camera.position.set(P.x,P.cur+bob,P.z);camera.rotation.set(P.pitch+(moving?Math.sin(P.bob*.5)*.004:0),P.yaw,moving?Math.cos(P.bob*.5)*.003:0)}
  updDoor(dt,t);updWorld(dt,t);
- const gd=Math.min(Math.hypot(P.x-GTR.x,P.z-GTR.z),Math.hypot(P.x-AMP.x,P.z-AMP.z)); const sd=Math.hypot(P.x-1.96,P.z-1.63);
+ const gz=inMirror&&!inWorld?2*ZM:0,gs=gz?-1:1,gd=Math.min(Math.hypot(P.x-GTR.x,P.z-(gz+gs*GTR.z)),Math.hypot(P.x-AMP.x,P.z-(gz+gs*AMP.z))); const sd=Math.hypot(P.x-1.96,P.z-1.63);
  slurpT=Math.max(0,slurpT-dt*2);tx.slurpIce.visible=slurpLeft>0;tx.slurpIce.scale.y+=((.12+.88*slurpLeft)-tx.slurpIce.scale.y)*Math.min(1,dt*6);tx.slurpee.position.y=.75+slurpT*.004*Math.sin(t*60);
  const pd=Math.hypot(P.x-PZ.x,P.z-PZ.z);
  // one prompt at a time: the closest item you're in range of
@@ -1071,7 +1100,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  if(started&&!fpsDone){fpsT+=dt;fpsN++;if(fpsT>4){fpsDone=true;if(fpsN/fpsT<24&&Q==='High'){Q='Low';applyQ();toast('Switched to Low quality for smoother movement')}}}
  requestAnimationFrame(frame)}
 applyQ();
-window.__dbg={P,tx,get riding(){return riding},get spd(){return bikeSpd},openDoor2,toggleRide,keys,setQ:q=>{Q=q;applyQ()},render:()=>composer.render(0.016)};
+window.__dbg={P,tx,get gfx(){return !!gfx},get riding(){return riding},get spd(){return bikeSpd},openDoor2,toggleRide,keys,setQ:q=>{Q=q;applyQ()},render:()=>composer.render(0.016)};
 requestAnimationFrame(()=>{frame();$('go').textContent=isTouch?'Tap to enter':'Click to enter';window.__ready=true});
 }
 </script>
