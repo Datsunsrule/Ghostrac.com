@@ -43,7 +43,7 @@ canvas{display:block;outline:none}
 @media (max-width:440px){#code span{width:44px;height:44px;line-height:42px;font-size:24px}#code{gap:8px}#cheat{padding:22px 16px 18px;width:calc(100vw - 32px);box-sizing:border-box}}
 @media (max-width:560px){#ui{left:96px}#toast{top:70px;max-width:calc(100vw - 40px);text-align:center}}
 #flash{position:fixed;inset:0;z-index:7;pointer-events:none;background:#e8f8ff;opacity:0}
-#play,#slurpB,#pizB,#cheatB{display:none;height:52px;padding:0 26px;font-size:18px;border-color:rgba(255,190,110,.6)}
+#play,#slurpB,#pizB,#cheatB,#doorB,#bikeB{display:none;height:52px;padding:0 26px;font-size:18px;border-color:rgba(255,190,110,.6)}
 #joy{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:1.5px solid rgba(255,240,220,.35);background:rgba(255,240,220,.06);z-index:4;display:none;pointer-events:none}
 #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(255,240,220,.35)}
 #toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:6;color:#f3e6d2;font:500 15px 'Barlow Condensed',sans-serif;background:rgba(15,10,6,.55);padding:10px 18px;border-radius:20px;opacity:0;transition:opacity .6s;pointer-events:none}
@@ -54,7 +54,7 @@ canvas{display:block;outline:none}
 <div class="hint">Phone: left thumb walks, right thumb looks<br>Computer: WASD + mouse · Shift runs · C crouches · Space uses things · F11 full screen</div></div>
 <button class="b" id="homeB" style="position:fixed;top:12px;left:12px;z-index:11">Home</button>
 <div id="ui"><button class="b" id="musB">Music: On</button><button class="b" id="crouchB">Crouch</button><button class="b" id="qB">Quality: High</button></div>
-<div id="acts"><button class="b" id="play">Play guitar</button><button class="b" id="slurpB">Drink slurpee</button><button class="b" id="pizB">Check for another slice</button><button class="b" id="cheatB">Enter cheat code</button></div>
+<div id="acts"><button class="b" id="play">Play guitar</button><button class="b" id="slurpB">Drink slurpee</button><button class="b" id="pizB">Check for another slice</button><button class="b" id="cheatB">Enter cheat code</button><button class="b" id="doorB">Open the door</button><button class="b" id="bikeB">Ride bike</button></div>
 <div id="cheat"><div class="ct">ENTER CHEAT CODE</div><div id="code"><span>↑</span><span>↓</span><span>←</span><span>←</span><span>→</span></div><div class="cs">Tap the pad or press your arrow keys, in this order</div>
 <button id="cx" aria-label="Cancel">✕</button>
 <div class="plate"><div id="cpad"><button class="dp u" data-k="ArrowUp" aria-label="Up">▲</button><button class="dp l" data-k="ArrowLeft" aria-label="Left">◀</button><span class="dp c"></span><button class="dp r" data-k="ArrowRight" aria-label="Right">▶</button><button class="dp d" data-k="ArrowDown" aria-label="Down">▼</button></div></div></div>
@@ -223,6 +223,7 @@ bx(X1-X0+.4,.1,Z1-Z0+.4,M.carpet,0,-.05,0,scene,1);
 bx(X1-X0+.4,TH,Z1-Z0+.4,M.ceil,0,H+TH/2,0,scene,1);
 bx(TH,H,Z1-Z0+.3,M.panel,X0-TH/2,H/2,0);                          // left wall (paneling)
 const DR={x0:.9,x1:1.8,h:2.05},ZM=Z0-TH/2,noMirror=new Set();
+const ZF=2*ZM-Z1,ZFO=ZF-TH,DX=(DOOR.x0+DOOR.x1)/2;   // the grid room's bedroom door (inner / outer face) -> the outer grid
 // back wall (wallpaper), with a secret door-sized panel behind the surf poster
 {const L0=X0-.15,R1=X1+.15;for(const m of [bx(DR.x0-L0,H,TH,M.wall,(L0+DR.x0)/2,H/2,ZM),bx(R1-DR.x1,H,TH,M.wall,(DR.x1+R1)/2,H/2,ZM),bx(DR.x1-DR.x0,H-DR.h,TH,M.wall,(DR.x0+DR.x1)/2,(H+DR.h)/2,ZM)])noMirror.add(m);
  tx.doorPanel=[bx(DR.x1-DR.x0,DR.h,TH,M.wall,(DR.x0+DR.x1)/2,DR.h/2,ZM)];noMirror.add(tx.doorPanel[0])}
@@ -241,7 +242,7 @@ bx(DOOR.x0-X0,.09,.02,M.trim,(X0+DOOR.x0)/2,.045,Z1-.01);bx(CLOS.x0-DOOR.x1,.09,
 bx(.03,.05,Z1-Z0,M.trim,X0+.015,H-.025,0);bx(X1-X0,.05,.03,M.trim,0,H-.025,Z0+.015);bx(.03,.05,Z1-Z0,M.trim,X1-.015,H-.025,0);bx(X1-X0,.05,.03,M.trim,0,H-.025,Z1-.015);
 
 // door (closed, six-panel, brass knob)
-{const g=grp((DOOR.x0+DOOR.x1)/2,0,Z1+.06);bx(DOOR.x1-DOOR.x0,DOOR.h,.04,M.oak,0,DOOR.h/2,0,g);
+{const g=grp((DOOR.x0+DOOR.x1)/2,0,Z1+.06);tx.doorG=g;bx(DOOR.x1-DOOR.x0,DOOR.h,.04,M.oak,0,DOOR.h/2,0,g);
  for(const[px,py,ph] of [[-.2,1.62,.6],[.2,1.62,.6],[-.2,.98,.5],[.2,.98,.5],[-.2,.38,.5],[.2,.38,.5]])bx(.3,ph,.012,M.oak,px,py,-.024,g);
  const k=new THREE.Mesh(new THREE.SphereGeometry(.03,20,14),M.brass);k.position.set(.33,.95,-.06);g.add(sh(k));cy(.012,.012,.05,M.brass,.33,.95,-.035,g).rotation.x=PI/2;
  const hook=cy(.008,.008,.07,M.brass,0,1.72,-.05,g);hook.rotation.x=PI/2;
@@ -671,7 +672,7 @@ poster(pThrash,.5,.75,X0+.004,1.64,-1.35,PI/2);
   fragmentShader:'uniform vec3 c;varying vec3 vP,vW;void main(){if(vP.z>'+ZC+')discard;vec3 g=abs(fract(vP*2.5)-.5),w=fwidth(vP*2.5)*1.2,l=1.-smoothstep(w*.5,w*1.5,.5-g),a=abs(normalize(vW));float L=a.y>.6?max(l.x,l.z):(a.x>.6?max(l.y,l.z):max(l.x,l.y));gl_FragColor=vec4(c*(L*.7+.003),1.);}'});
  const shell=new Set([M.carpet,M.ceil,M.wall,M.panel]),eCache=new Map();
  const mir=new THREE.Group();mir.scale.z=-1;mir.position.set(0,.0015,2*ZM);let ci=0;
- for(const c of [...scene.children]){if(noMirror.has(c)||c.isLight||c.isPoints||c.isSprite||c.isCamera)continue;const k=c.clone(true),ii=ci++%NEON.length;mir.add(k);
+ for(const c of [...scene.children]){if(noMirror.has(c)||c.isLight||c.isPoints||c.isSprite||c.isCamera)continue;const k=c.clone(true),ii=ci++%NEON.length;mir.add(k);if(c===tx.doorG)tx.mDoor=k;
   k.traverse(o=>{if(o.isSprite||o.isPoints){o.visible=false;return}if(!o.isMesh)return;o.castShadow=o.receiveShadow=false;
    if(!Array.isArray(o.material)&&shell.has(o.material)){o.material=gridMat;return}
    const g=o.geometry,lo=g.attributes.position.count<3000;o.material=(lo?rimMats:softMats)[ii];if(lo){let e=eCache.get(g.uuid);if(!e){e=new THREE.EdgesGeometry(g,28);eCache.set(g.uuid,e)}o.add(new THREE.LineSegments(e,lineMats[ii]))}})}
@@ -698,6 +699,77 @@ poster(pThrash,.5,.75,X0+.004,1.64,-1.35,PI/2);
    col+=vec3(.8,.95,1.)*crack*(k*3.+F*3.)+vec3(.4,.8,1.)*halo*(k*.8+F*.45);
    gl_FragColor=vec4(col,1.);}`});
  for(const[z,ry] of [[Z0+.006,0],[Z0-TH-.006,PI]]){const p=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),chM);p.position.set(cx,cyy,z);p.rotation.y=ry;p.renderOrder=5;scene.add(p);noMirror.add(p)}
+
+ // ---------- THE OUTER GRID: through the grid room's bedroom door, an endless neon floor, a synth sky, and a light bike idling
+ // the mirrored bedroom door gets a hinge so it can swing open
+ {const d=tx.mDoor,kids=d.children.slice(0,10),w=DOOR.x1-DOOR.x0,pv=new THREE.Group();pv.position.x=-w/2;d.add(pv);for(const o of kids){pv.add(o);o.position.x+=w/2}tx.mHinge=pv}
+ const world=new THREE.Group();world.visible=false;scene.add(world);tx.world=world;
+ const HZ='vec3(.16,.025,.22)';
+ // floor: world-space grid lines (2 m cells, fine 0.5 m grid close up), light pulses racing down some lines, fading into the horizon haze
+ const wf=new THREE.Mesh(new THREE.PlaneGeometry(360,360),new THREE.ShaderMaterial({uniforms:{t:{value:0},cam:{value:new THREE.Vector3()}},
+  vertexShader:'varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:`uniform float t;uniform vec3 cam;varying vec3 vP;
+  float hs(float x){return fract(sin(x*12.9898)*43758.5453);}
+  vec2 ln(vec2 p,float hw){vec2 g=abs(fract(p)-.5),w=fwidth(p);vec2 l=1.-smoothstep(vec2(hw),vec2(hw)+w*1.5,.5-g);return l*clamp(1.-w*2.2,0.,1.);}
+  void main(){if(vP.z>${(ZM-TH).toFixed(3)}||(vP.x>${(X0-.22).toFixed(3)}&&vP.x<${(X1+.22).toFixed(3)}&&vP.z>${(ZFO-.22).toFixed(3)}))discard;
+   float d=length(vP.xz-cam.xz);vec2 q=vP.xz*.5;vec2 L=ln(q,.012);vec2 m=ln(vP.xz*2.,.02)*.16*(1.-smoothstep(5.,20.,d));
+   vec2 id=floor(q+.5);
+   float pz=step(.55,hs(id.x))*smoothstep(.93,1.,fract(vP.z*.025-t*.55+hs(id.x+7.)));
+   float px=step(.6,hs(id.y+31.))*smoothstep(.93,1.,fract(vP.x*.025+t*.45+hs(id.y+3.)));
+   vec3 cn=mix(vec3(0.,1.45,2.35),vec3(2.1,.22,1.75),smoothstep(10.,95.,d));
+   vec3 col=vec3(.002,.001,.006)+cn*(L.x*(.7+2.2*pz)+L.y*(.7+2.2*px)+m.x+m.y);
+   col=mix(col,${HZ},smoothstep(30.,168.,d));
+   gl_FragColor=vec4(col,1.);}`}));
+ wf.rotation.x=-PI/2;wf.position.y=-.002;wf.frustumCulled=false;world.add(wf);tx.wFloor=wf;
+ // sky: dark gradient, a glowing horizon line, twinkling stars and a striped synthwave sun straight out the door
+ const ws=new THREE.Mesh(new THREE.SphereGeometry(170,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{t:{value:0}},
+  vertexShader:'varying vec3 vd;void main(){vd=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform float t;varying vec3 vd;float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+  void main(){vec3 v=normalize(vd);float h=v.y;
+   vec3 c=mix(${HZ},vec3(.003,.002,.016),smoothstep(0.,.42,h));
+   c+=vec3(1.4,.25,1.1)*exp(-abs(h)*40.)*.55;
+   vec3 sv=v*230.,id=floor(sv),f=fract(sv)-.5;float s=h3(id);c+=vec3(1.,1.,1.25)*step(.996,s)*smoothstep(.3,.05,length(f))*smoothstep(.05,.3,h)*(.55+.45*sin(t*2.3+s*90.))*1.4;
+   vec3 S=normalize(vec3(0.,.075,-1.));float a=acos(clamp(dot(v,S),-1.,1.)),sy=(h-S.y)/.19;
+   float disc=1.-smoothstep(.186,.192,a),cut=sy<.15?step(fract(sy*6.5+t*.12),mix(.06,.55,clamp(-sy,0.,1.))):0.;
+   vec3 sc=mix(vec3(.95,.04,.42),vec3(1.05,.62,.06),clamp(sy*.5+.5,0.,1.));
+   c=mix(c,sc,disc*(1.-cut));c+=vec3(1.2,.2,.8)*exp(-max(a-.19,0.)*14.)*.14;
+   if(h<0.)c=${HZ};
+   gl_FragColor=vec4(c,1.);}`}));
+ ws.renderOrder=-10;ws.frustumCulled=false;world.add(ws);tx.wSky=ws;
+ // the light bike: a black street bike drawn in neon, glowing wheels, headlight and tail light
+ const bike=new THREE.Group();bike.rotation.order='YXZ';bike.position.set(DX+.7,0,ZFO-3.4);world.add(bike);tx.bike=bike;tx.bikeH=.95;bike.rotation.y=tx.bikeH;
+ const body=new THREE.Group();bike.add(body);tx.bikeBody=body;
+ const CY=new THREE.Color(0,1.7,2.6),blk=new THREE.MeshBasicMaterial({color:0x020206}),glow=new THREE.MeshBasicMaterial({color:CY}),lnM=new THREE.LineBasicMaterial({color:CY.clone().multiplyScalar(.85)});
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z),edge=(m,a=30)=>{m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,a),lnM));return m};
+ const rod=(a,b,r,m)=>{const v=new THREE.Vector3().subVectors(b,a),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),10),m);c.position.copy(a).addScaledVector(v,.5);c.quaternion.setFromUnitVectors(V(0,1,0),v.normalize());body.add(c);return c};
+ {const sp=new THREE.Shape(),pts=[[-1.02,.58],[-.9,.9],[-.62,1.02],[-.38,1.08],[-.12,.96],[.08,.9],[.4,.93],[.72,1.0],[.95,1.06],[.9,.92],[.6,.78],[.3,.6],[.05,.36],[-.4,.36],[-.75,.46]];
+  sp.moveTo(...pts[0]);for(const p of pts.slice(1))sp.lineTo(...p);sp.closePath();
+  const eg=new THREE.ExtrudeGeometry(sp,{depth:.3,bevelEnabled:true,bevelThickness:.05,bevelSize:.035,bevelSegments:3});eg.rotateY(-PI/2);eg.translate(.15,0,0);body.add(edge(new THREE.Mesh(eg,blk)));
+  for(const s of [-1,1]){const cv=new THREE.CatmullRomCurve3([V(s*.205,.64,-1.0),V(s*.205,.8,-.7),V(s*.205,.84,-.3),V(s*.205,.72,0),V(s*.205,.76,.4),V(s*.205,.96,.9)]);body.add(new THREE.Mesh(new THREE.TubeGeometry(cv,60,.011,6),glow))}}
+ const wheel=z=>{const g=new THREE.Group();g.position.set(0,.345,z);body.add(g);
+  const tire=new THREE.Mesh(new THREE.TorusGeometry(.29,.055,14,48),blk);tire.rotation.y=PI/2;g.add(tire);
+  for(const[r,tb] of [[.345,.012],[.2,.008]]){const m=new THREE.Mesh(new THREE.TorusGeometry(r,tb,8,64),glow);m.rotation.y=PI/2;g.add(m)}
+  for(let i=0;i<3;i++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.012,.4,.03),glow);sp.rotation.x=i*PI/3;g.add(sp)}
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.16,20),blk);hub.rotation.z=PI/2;g.add(hub);return g};
+ tx.wF=wheel(-.78);tx.wR=wheel(.74);
+ for(const s of [-1,1]){rod(V(s*.1,.345,-.78),V(s*.1,1.0,-.56),.022,blk);rod(V(s*.12,.345,.74),V(s*.1,.5,.05),.03,blk)}
+ rod(V(-.36,1.12,-.5),V(.36,1.12,-.5),.016,blk);rod(V(0,1.0,-.56),V(0,1.12,-.5),.03,blk);for(const s of [-1,1])rod(V(s*.3,1.12,-.5),V(s*.37,1.12,-.5),.022,glow);
+ {const hl=new THREE.Mesh(new THREE.SphereGeometry(.075,20,12),new THREE.MeshBasicMaterial({color:new THREE.Color(3,3.2,3.4)}));hl.scale.z=.4;hl.position.set(0,.8,-1.02);body.add(hl);
+  const tl=new THREE.Mesh(new THREE.BoxGeometry(.3,.025,.03),new THREE.MeshBasicMaterial({color:new THREE.Color(3,.1,.25)}));tl.position.set(0,1.02,.97);body.add(tl)}
+ // pool of light on the floor under the bike
+ {const pm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{k:{value:1}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform float k;varying vec2 vU;void main(){vec2 p=(vU-.5)*vec2(1.,2.);float r=length(p);gl_FragColor=vec4(vec3(0.,.5,.8)*exp(-r*r*9.)*k,1.);}'});
+  const pool=new THREE.Mesh(new THREE.PlaneGeometry(1.8,3.2),pm);pool.rotation.x=-PI/2;pool.position.y=.003;bike.add(pool);tx.bikePool=pm}
+ // light trail ribbon (the classic grid racer wall), drawn behind the bike while you ride
+ {const TN=700,g=new THREE.BufferGeometry(),pos=new Float32Array(TN*6),a=new Float32Array(TN*2),vv=new Float32Array(TN*2),idx=[];
+  for(let i=0;i<TN;i++){vv[i*2]=0;vv[i*2+1]=1}for(let i=0;i<TN-1;i++){const j=i*2;idx.push(j,j+1,j+2,j+1,j+3,j+2)}
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('a',new THREE.BufferAttribute(a,1));g.setAttribute('v',new THREE.BufferAttribute(vv,1));g.setIndex(idx);g.setDrawRange(0,0);
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{head:{value:0},N:{value:TN}},
+   vertexShader:'attribute float a,v;varying float va,vv;void main(){va=a;vv=v;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'uniform float head,N;varying float va,vv;void main(){float f=clamp(1.-(head-va)/N,0.,1.);f*=f;float e=.22+1.7*pow(vv,8.)+.5*smoothstep(.12,0.,vv);gl_FragColor=vec4(vec3(0.,1.45,2.4)*e*f,1.);}'});
+  const tr=new THREE.Mesh(g,m);tr.frustumCulled=false;world.add(tr);tx.trail={mesh:tr,g,pos,a,TN,n:0,seq:0,m}}
+ // the shared back wall's grid faces and the door glow stay visible from out on the grid
+ tx.keepW=new Set(scene.children.filter(o=>o.material===gridMat||o.material===chM));
  tx.charge=chM}
 
 // ---------- lighting
@@ -747,7 +819,7 @@ const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(2,2,{type
 class ScenePass extends Pass{constructor(){super();this.needsSwap=false}render(r){r.setRenderTarget(sceneRT);r.clear();r.render(scene,camera)}}
 const rp=new ScenePass(),ray=new RayPass(),gtao=new GTAOPass(scene,camera,2,2),bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.35,.65,.9),out=new OutputPass(),fin=new ShaderPass(finalShader),smaa=new SMAAPass(2,2);
 gtao.updateGtaoMaterial({radius:.35,distanceExponent:1.5,thickness:1,scale:1.1,samples:12});gtao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});gtao.blendIntensity=.95;
-{const hide=[tx.dust,tx.glass,tx.sky,tx.trees],orig=gtao.render.bind(gtao);gtao.render=(...a)=>{const v=hide.map(o=>o.visible);hide.forEach(o=>o.visible=false);orig(...a);hide.forEach((o,i)=>o.visible=v[i])}}
+{const hide=[tx.dust,tx.glass,tx.sky,tx.trees,tx.wSky,tx.trail.mesh],orig=gtao.render.bind(gtao);gtao.render=(...a)=>{const v=hide.map(o=>o.visible);hide.forEach(o=>o.visible=false);orig(...a);hide.forEach((o,i)=>o.visible=v[i])}}
 [rp,ray,gtao,bloom,out,fin,smaa].forEach(p=>composer.addPass(p));
 
 // ---------- quality
@@ -763,8 +835,11 @@ function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearT
 const P={x:-.95,z:1.78,yaw:-.62,pitch:-.08,eye:1.62,cur:1.62,crouch:false,bob:0};
 const OB=[[-1.42,.22,Z0,-.06],[.2,.74,Z0,-1.93],[X0,-1.68,.22,1.68],[-1.75,-1.45,1.0,1.6],[1.58,X1,.98,2.17],[1.02,1.5,1.33,1.79],[AMP.x-.32,AMP.x+.32,AMP.z-.17,AMP.z+.17],[GTR.x-.2,GTR.x+.2,GTR.z-.2,GTR.z+.15],[-.06,.46,1.76,2.28],[SK.x-.18,SK.x+.18,SK.z-.08,Z1],[-1.58,-1.26,.84,1.16]];
 // the grid room is a mirror image, so fold z back into the real room; the back wall is only open through the secret door
-function blocked(x,z){const r=.22,zz=z<ZM?2*ZM-z:z;if(x<X0+r||x>X1-r||zz>Z1-r)return true;if(zz<Z0+r&&!(doorOpen&&x>DR.x0+.14&&x<DR.x1-.14))return true;for(const[a,b,c,d] of OB)if(x>a-r&&x<b+r&&zz>c-r&&zz<d+r)return true;return false}
-const keys={};addEventListener('keydown',e=>{if(cheatOn){e.preventDefault();if(e.code.startsWith('Arrow')&&!e.repeat)cheatKey(e.code);else if(e.code==='Escape')closeCheat();return}keys[e.code]=true;if(e.code==='KeyC')setCrouch(!P.crouch);if(e.code==='Space'){e.preventDefault();if(!e.repeat&&curAct)({play:strum,slurpB:slurp,pizB:checkPizza,cheatB:openCheat})[curAct]()}});addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space')e.preventDefault()});
+function blocked(x,z){const r=.22,zz=z<ZM?2*ZM-z:z;
+ if(z<ZM){if(x<X0-TH-r||x>X1+TH+r||zz>Z1+TH+r)return z>ZM-TH-r||nearBike(x,z);   // out on the endless grid
+  if(zz>Z1-r)return!(door2Open&&x>DOOR.x0+.14&&x<DOOR.x1-.14)}                   // the grid room's bedroom door
+ if(x<X0+r||x>X1-r||zz>Z1-r)return true;if(zz<Z0+r&&!(doorOpen&&x>DR.x0+.14&&x<DR.x1-.14))return true;for(const[a,b,c,d] of OB)if(x>a-r&&x<b+r&&zz>c-r&&zz<d+r)return true;return false}
+const keys={};addEventListener('keydown',e=>{if(cheatOn){e.preventDefault();if(e.code.startsWith('Arrow')&&!e.repeat)cheatKey(e.code);else if(e.code==='Escape')closeCheat();return}keys[e.code]=true;if(e.code==='KeyC')setCrouch(!P.crouch);if(e.code==='Space'){e.preventDefault();if(!e.repeat&&curAct)({play:strum,slurpB:slurp,pizB:checkPizza,cheatB:openCheat,doorB:openDoor2,bikeB:toggleRide})[curAct]()}});addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space')e.preventDefault()});
 let curAct=null;addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))setTimeout(()=>e.target.closest('button').blur(),0)},true);
 function setCrouch(v){P.crouch=v;$('crouchB').textContent=v?'Stand':'Crouch'}
 $('crouchB').onclick=e=>{e.stopPropagation();setCrouch(!P.crouch)};
@@ -819,16 +894,26 @@ function startMusic(){if(!ac||mus)return;const out=ac.createGain();out.gain.valu
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.03);g.gain.setValueAtTime(.045,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(f);f.connect(g);g.connect(O);g.connect(D);o.start(t);lfo.start(t);o.stop(t+dur+.05);lfo.stop(t+dur+.05)}};
  const CH2=[[62,66,69],[61,64,69],[62,66,71],[62,67,71],[62,66,69],[61,64,69],[59,62,67],[61,64,69]],R2=[38,45,47,43,38,45,43,45];
  const MEL2=[[74,0,0,0,78,0,76,0],[76,0,0,0,73,0,69,0],[71,0,74,0,78,0,0,0],[79,0,0,0,78,0,74,0],[74,0,78,0,81,0,0,0],[81,0,79,0,76,0,0,0],[79,0,78,0,74,0,71,0],[73,0,0,0,76,0,0,0]],AS=[0,1,2,3,2,1,2,3];
+ // outer grid track: an original night-drive anthem in E minor, galloping bass, gated drums, sparkly bells and a brassy lead
+ const CH3=[[64,67,71],[60,64,67],[62,66,69],[59,62,66],[64,67,71],[60,64,67],[62,66,69],[62,66,69]],R3=[40,36,38,35,40,36,38,38];
+ const MEL3=[[71,0,0,74,0,76,0,0],[79,0,78,0,76,0,74,0],[74,0,0,76,0,78,0,81],[78,0,0,0,74,0,0,0],[71,0,0,74,0,76,0,79],[83,0,81,0,79,0,76,0],[78,0,79,0,81,0,78,0],[76,0,0,0,0,0,0,0]];
+ const bell=(t,m)=>{for(const[r,v,d] of [[1,.045,.35],[3.01,.012,.12]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=mf(m)*r;env(g,t,.002,v,d);o.connect(g);g.connect(O);g.connect(D);o.start(t);o.stop(t+d+.05)}};
+ const brass=(t,m,dur)=>{const f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.Q.value=2;f.frequency.setValueAtTime(500,t);f.frequency.linearRampToValueAtTime(3600,t+.05);f.frequency.exponentialRampToValueAtTime(1500,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.02);g.gain.setValueAtTime(.05,t+dur*.75);g.gain.linearRampToValueAtTime(0,t+dur);f.connect(g);g.connect(O);g.connect(D);for(const d of [-11,0,11]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=mf(m);o.detune.value=d;o.connect(f);o.start(t);o.stop(t+dur+.05)}};
  let step=0,next=ac.currentTime+.15;mus={out,track:0,want:0};
  mus.timer=setInterval(()=>{while(next<ac.currentTime+.2){if(mus.want!==mus.track){mus.track=mus.want;step=0}
    const bar=Math.floor(step/16)%16,b8=bar%8,s16=step%16;
    if(musicOn&&mus.track===0){O=out;D=dl;if(s16%4===0)kick(next);if(s16===4||s16===12)snare(next);hat(next,s16%4===2?.22:.09);if(s16%2===0)bass(next,roots[b8]+((s16/2)%2?12:0));if(s16===0)pad(next,chords[b8],B*4);
     if(bar>=8&&s16%2===0){const n=mel[b8][s16/2];if(n)lead(next,n,S*2)}}
-   else if(musicOn){O=out2;D=dl2;const ch=CH2[b8];
+   else if(musicOn&&mus.track===1){O=out2;D=dl2;const ch=CH2[b8];
     if(bar>=2){if(s16%4===0)kick(next);if(s16===4||s16===12)snare(next);hat(next,s16%4===2?.3:.07)}else if(bar===1&&s16>=8)snare(next);
     const ai=AS[s16%8];arp(next,ai<3?ch[ai]+12:ch[0]+24);
     if(bar>=2&&s16%2===0)bass(next,R2[b8]+((s16/2)%2?12:0));if(s16===0)pad(next,ch,B*4);
     if(bar>=4&&s16%2===0){const n=MEL2[b8][s16/2];if(n)lead2(next,n,S*6)}}
+   else if(musicOn){O=out2;D=dl2;const ch=CH3[b8],ab=Math.floor(step/16);
+    if(ab>=2){if(s16%4===0)kick(next);if(s16===4||s16===12){snare(next);noise(next,'bandpass',900,.6,.35,.5,D)}hat(next,s16%4===2?.26:.06);if(s16%8===6)noise(next,'highpass',6000,.5,.12,.22)}else if(ab===1&&s16>=8&&s16%2===0)snare(next);
+    if(s16%4!==1)bass(next,R3[b8]+(s16%4===3?12:0));if(s16===0)pad(next,ch,B*4);
+    if(ab>=2&&s16%2===1)bell(next,ch[[0,1,2,1][(s16>>1)%4]]+24);
+    if(ab>=4&&s16%2===0){const n=MEL3[b8][s16/2];if(n)brass(next,n,S*5)}}
    next+=S;step++}},25)}
 function updListener(){if(!ac)return;const L=ac.listener,p=camera.position,f=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
  if(L.positionX){L.positionX.value=p.x;L.positionY.value=p.y;L.positionZ.value=p.z;L.forwardX.value=f.x;L.forwardY.value=f.y;L.forwardZ.value=f.z;L.upX.value=0;L.upY.value=1;L.upZ.value=0}else{L.setPosition(p.x,p.y,p.z);L.setOrientation(f.x,f.y,f.z,0,1,0)}}
@@ -886,6 +971,70 @@ function updDoor(dt,t){tx.charge.uniforms.t.value=t;
  tx.charge.uniforms.F.value=doorOpen?.75+.25*Math.random():(unlockT>=0?Math.min(unlockT/2.2,1)*.5:0);
  const im=P.z<ZM;if(im!==inMirror){inMirror=im;outdoor.forEach(o=>o.visible=!im);bloom.strength=im?.6:.35;if(mus)mus.want=im?1:0;if(im)toast('Welcome to the grid.')}}
 
+// ---------- the grid room's bedroom door -> the outer grid, and the light bike
+let door2Open=false,door2A=0,inWorld=false,worldSeen=false,riding=false,bikeSpd=0,bikeLean=0,trailD=0,eng=null,realStuff=null;
+function nearBike(x,z){if(riding||!tx.bike)return false;const b=tx.bike.position,h=tx.bikeH,fx=-Math.sin(h),fz=-Math.cos(h),dx=x-b.x,dz=z-b.z,u=Math.max(-.95,Math.min(1,dx*fx+dz*fz));return Math.hypot(dx-fx*u,dz-fz*u)<.5}
+function bikeBlocked(x,z){return z>ZM-1.2||(x>X0-TH-1.1&&x<X1+TH+1.1&&z>ZFO-1.1)}
+function noiseBuf(d){const b=ac.createBuffer(1,ac.sampleRate*d|0,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;return b}
+function doorOpenSound(){initAudio();if(!ac)return;if(ac.state==='suspended')ac.resume();const t=ac.currentTime;
+ // wood creak: a buzzy low tone with a wobbling pitch through a narrow band
+ const o=ac.createOscillator(),bp=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(70,t);for(let i=1;i<14;i++)o.frequency.linearRampToValueAtTime(60+Math.random()*45,t+i*.08);
+ bp.type='bandpass';bp.frequency.value=950;bp.Q.value=9;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.08);g.gain.setValueAtTime(.22,t+.9);g.gain.linearRampToValueAtTime(0,t+1.15);o.connect(bp);bp.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+1.2);
+ // the outside rushes in: an airy whoosh and a deep electric swell
+ const s=ac.createBufferSource();s.buffer=noiseBuf(2.4);const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(300,t+.3);lp.frequency.exponentialRampToValueAtTime(4200,t+1.4);lp.frequency.exponentialRampToValueAtTime(400,t+2.4);
+ const g2=ac.createGain();g2.gain.setValueAtTime(0,t+.3);g2.gain.linearRampToValueAtTime(.28,t+1.2);g2.gain.linearRampToValueAtTime(0,t+2.4);s.connect(lp);lp.connect(g2);g2.connect(ac.destination);s.start(t+.3);
+ const w=ac.createOscillator(),wg=ac.createGain();w.frequency.setValueAtTime(45,t+.4);w.frequency.exponentialRampToValueAtTime(110,t+2);wg.gain.setValueAtTime(0,t+.4);wg.gain.linearRampToValueAtTime(.25,t+1.3);wg.gain.linearRampToValueAtTime(0,t+2.4);w.connect(wg);wg.connect(ac.destination);w.start(t+.4);w.stop(t+2.5)}
+function openDoor2(){if(door2Open)return;door2Open=true;doorOpenSound();startEngine();setTimeout(()=>toast('Is that… an engine?'),1300)}
+// engine: a big V-twin's lopey "potato-potato" firing rhythm, but every beat is a bright electric ping
+function startEngine(){initAudio();if(!ac||eng)return;
+ const out=ac.createGain();out.gain.value=0;const pan=ac.createPanner();pan.panningModel='HRTF';pan.distanceModel='inverse';pan.refDistance=2;pan.rolloffFactor=1;out.connect(pan);pan.connect(ac.destination);
+ const dly=ac.createDelay();dly.delayTime.value=.075;const fb=ac.createGain();fb.gain.value=.3;const dw=ac.createGain();dw.gain.value=.35;dly.connect(fb);fb.connect(dly);dly.connect(dw);dw.connect(out);
+ const wh=ac.createOscillator(),wl=ac.createBiquadFilter(),wg=ac.createGain(),sub=ac.createOscillator(),sg=ac.createGain();wh.type='sawtooth';wh.frequency.value=90;wl.type='lowpass';wl.frequency.value=900;wl.Q.value=4;wg.gain.value=0;
+ sub.type='sine';sub.frequency.value=45;sg.gain.value=0;wh.connect(wl);wl.connect(wg);wg.connect(out);sub.connect(sg);sg.connect(out);wh.start();sub.start();
+ eng={out,pan,dly,wh,wl,wg,sub,sg,next:ac.currentTime+.1,beat:0};
+ const ping=(t,a)=>{const v=bikeSpd,f=1180*(1+v*.012)*(1+(Math.random()-.5)*.025),dec=.17/(1+v*.04);
+  const th=ac.createOscillator(),tg=ac.createGain();th.frequency.setValueAtTime(62+v*2.2,t);th.frequency.exponentialRampToValueAtTime(38+v,t+.09);tg.gain.setValueAtTime(a*.5,t);tg.gain.exponentialRampToValueAtTime(.001,t+.1);th.connect(tg);tg.connect(out);th.start(t);th.stop(t+.12);
+  const o=ac.createOscillator(),md=ac.createOscillator(),mg=ac.createGain(),g=ac.createGain();o.frequency.value=f;md.frequency.value=f*1.5;mg.gain.setValueAtTime(f*.35,t);mg.gain.exponentialRampToValueAtTime(1,t+dec*.7);md.connect(mg);mg.connect(o.frequency);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*.11,t+.002);g.gain.exponentialRampToValueAtTime(.0005,t+dec);o.connect(g);g.connect(out);g.connect(dly);o.start(t);md.start(t);o.stop(t+dec+.02);md.stop(t+dec+.02);
+  const o2=ac.createOscillator(),g3=ac.createGain();o2.type='triangle';o2.frequency.value=f*2.01;g3.gain.setValueAtTime(a*.03,t);g3.gain.exponentialRampToValueAtTime(.0005,t+dec*.6);o2.connect(g3);g3.connect(out);o2.start(t);o2.stop(t+dec)};
+ eng.timer=setInterval(()=>{if(!eng)return;while(eng.next<ac.currentTime+.12){const C=.42/(1+bikeSpd*.09),t=eng.next;
+   ping(t,1);ping(t+.44*C,.8);ping(t+.72*C,.3);eng.next+=C*(1+(Math.random()-.5)*.04)}},25)}
+function updEngine(t){if(!eng)return;const now=ac.currentTime,b=tx.bike.position,v=bikeSpd;
+ if(eng.pan.positionX){eng.pan.positionX.value=b.x;eng.pan.positionY.value=.7;eng.pan.positionZ.value=b.z}else eng.pan.setPosition(b.x,.7,b.z);
+ eng.out.gain.setTargetAtTime(inMirror?.9:0,now,.15);
+ eng.wh.frequency.setTargetAtTime(90+v*14,now,.08);eng.wl.frequency.setTargetAtTime(700+v*90,now,.1);eng.wg.gain.setTargetAtTime(riding?Math.min(.07,.012+v*.0018):.006,now,.1);
+ eng.sub.frequency.setTargetAtTime(45+v*7,now,.08);eng.sg.gain.setTargetAtTime(riding?.05:.02,now,.1)}
+function pushTrail(x,z){const T=tx.trail;if(T.n===T.TN){T.pos.copyWithin(0,6);T.a.copyWithin(0,2);T.n--}const i=T.n;T.pos.set([x,.03,z,x,.78,z],i*6);T.a[i*2]=T.a[i*2+1]=T.seq;T.seq++;T.n++;
+ T.g.attributes.position.needsUpdate=T.g.attributes.a.needsUpdate=true;T.g.setDrawRange(0,Math.max(0,T.n-1)*6);T.m.uniforms.head.value=T.seq-1}
+function toggleRide(){if(!riding){riding=true;bikeSpd=0;P.yaw=tx.bikeH;P.pitch=-.08;tx.trail.n=0;tx.trail.g.setDrawRange(0,0);$('bikeB').textContent='Get off bike';
+  toast(isTouch?'Push your left thumb up to ride · steer side to side · push all the way to boost':'W to ride · A/D to steer · Shift to boost · Space to get off');if(eng)eng.next=ac.currentTime+.02;return}
+ riding=false;bikeSpd=0;const b=tx.bike.position,h=tx.bikeH;let ok=false;
+ for(const s of [1,-1]){const x=b.x+Math.cos(h)*.95*s,z=b.z-Math.sin(h)*.95*s;if(!blocked(x,z)){P.x=x;P.z=z;ok=true;break}}if(!ok){P.x=b.x;P.z=b.z}
+ P.yaw=h;$('bikeB').textContent='Ride bike';camera.fov=70;camera.updateProjectionMatrix()}
+$('doorB').onclick=e=>{e.stopPropagation();openDoor2()};$('bikeB').onclick=e=>{e.stopPropagation();toggleRide()};
+function rideStep(dt,t,f,s,boost){const b=tx.bike.position,max=boost?40:26;
+ if(f>0)bikeSpd+=f*(boost?14:9)*dt;else if(f<0)bikeSpd+=f*22*dt;
+ bikeSpd-=bikeSpd*.1*dt+(f<=0?1.5*dt:0);if(bikeSpd>max)bikeSpd=Math.max(max,bikeSpd-20*dt);bikeSpd=Math.max(0,bikeSpd);
+ const rate=(2.1-Math.min(bikeSpd,40)/40*1.1)*Math.min(1,.35+bikeSpd/4),dh=-s*rate*dt;tx.bikeH+=dh;P.yaw+=dh;P.yaw+=(tx.bikeH-P.yaw)*Math.min(1,dt*1.2);
+ bikeLean+=((-s*Math.min(bikeSpd/18,1)*.5)-bikeLean)*Math.min(1,dt*4);
+ const h=tx.bikeH,nx=b.x-Math.sin(h)*bikeSpd*dt,nz=b.z-Math.cos(h)*bikeSpd*dt;
+ if(bikeBlocked(nx,nz)){if(bikeSpd>4){toast('Bonk.');tone(70,.25,'sine',.3)}bikeSpd=0}else{const d=Math.hypot(nx-b.x,nz-b.z);b.x=nx;b.z=nz;trailD+=d;if(trailD>.35){trailD=0;pushTrail(b.x+Math.sin(h)*.95,b.z+Math.cos(h)*.95)}}
+ tx.bike.rotation.y=h;P.x=b.x;P.z=b.z;
+ const lx=-Math.sin(bikeLean)*1.3,ly=1.47-(1-Math.cos(bikeLean))*1.3,lz=.05,shake=bikeSpd>20?(Math.random()-.5)*.004*(bikeSpd-20)/20:0;
+ camera.position.set(b.x+lx*Math.cos(h)+lz*Math.sin(h),ly+shake,b.z-lx*Math.sin(h)+lz*Math.cos(h));camera.rotation.set(P.pitch,P.yaw,bikeLean*.8);
+ const fov=70+bikeSpd*.5;if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix()}}
+function updWorld(dt,t){
+ if(!realStuff)realStuff=scene.children.filter(o=>o!==tx.mirror&&o!==tx.world&&!o.isLight&&!tx.keepW.has(o));
+ const iw=P.z<ZM&&(P.z<ZF-TH/2||P.x<X0-TH||P.x>X1+TH);
+ if(iw!==inWorld){inWorld=iw;for(const o of realStuff){if(iw){o.userData.wv=o.visible;o.visible=false}else o.visible=o.userData.wv!==undefined?o.userData.wv:true}
+  if(mus)mus.want=iw?2:1;if(iw&&!worldSeen){worldSeen=true;toast('The grid goes on forever…')}}
+ tx.world.visible=inMirror;if(!inMirror)return;
+ door2A+=((door2Open?1:0)-door2A)*Math.min(1,dt*1.8);const e=door2A<.5?2*door2A*door2A:1-Math.pow(-2*door2A+2,2)/2;tx.mHinge.rotation.y=-1.75*e;
+ const c=camera.position;tx.wFloor.position.x=c.x;tx.wFloor.position.z=c.z;tx.wFloor.material.uniforms.cam.value.copy(c);tx.wFloor.material.uniforms.t.value=t;tx.wSky.position.copy(c);tx.wSky.material.uniforms.t.value=t;
+ const sp=bikeSpd/.345*dt;tx.wF.rotation.x-=sp;tx.wR.rotation.x-=sp;tx.bike.rotation.z=bikeLean;
+ tx.bikeBody.position.y=eng?(.0035/(1+bikeSpd*.3))*Math.sin(t*(95+bikeSpd*20)):0;tx.bikePool.uniforms.k.value=.8+.2*Math.sin(t*30)*(eng?1:0);
+ updEngine(t)}
+
 // ---------- start
 const ov=$('ov');let started=false;
 function start(){if(started)return;started=true;ov.classList.add('hide');initAudio();if(ac&&ac.state==='suspended')ac.resume();startMusic()}
@@ -897,16 +1046,19 @@ const clock=new THREE.Clock();let fpsT=0,fpsN=0,fpsDone=false;
 function frame(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  let f=0,s=0;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;f-=joy.y;s+=joy.x;
  const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const run=(keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.95)&&!P.crouch;const sp=(P.crouch?.8:run?2.6:1.45)*dt;
+ if(riding)rideStep(dt,t,f,s,keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.95);else{
  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);const dx=(fx*f+rx*s)*sp,dz=(fz*f+rz*s)*sp;
  if(!blocked(P.x+dx,P.z))P.x+=dx;if(!blocked(P.x,P.z+dz))P.z+=dz;
  const moving=Math.hypot(dx,dz)>1e-4;P.bob+=moving?dt*(run?11:7.5):0;P.cur+=((P.crouch?.95:P.eye)-P.cur)*Math.min(1,dt*7);
- const bob=moving?Math.sin(P.bob)*.022:0;camera.position.set(P.x,P.cur+bob,P.z);camera.rotation.set(P.pitch+(moving?Math.sin(P.bob*.5)*.004:0),P.yaw,moving?Math.cos(P.bob*.5)*.003:0);updDoor(dt,t);
+ const bob=moving?Math.sin(P.bob)*.022:0;camera.position.set(P.x,P.cur+bob,P.z);camera.rotation.set(P.pitch+(moving?Math.sin(P.bob*.5)*.004:0),P.yaw,moving?Math.cos(P.bob*.5)*.003:0)}
+ updDoor(dt,t);updWorld(dt,t);
  const gd=Math.min(Math.hypot(P.x-GTR.x,P.z-GTR.z),Math.hypot(P.x-AMP.x,P.z-AMP.z)); const sd=Math.hypot(P.x-1.96,P.z-1.63);
  slurpT=Math.max(0,slurpT-dt*2);tx.slurpIce.visible=slurpLeft>0;tx.slurpIce.scale.y+=((.12+.88*slurpLeft)-tx.slurpIce.scale.y)*Math.min(1,dt*6);tx.slurpee.position.y=.75+slurpT*.004*Math.sin(t*60);
  const pd=Math.hypot(P.x-PZ.x,P.z-PZ.z);
  // one prompt at a time: the closest item you're in range of
- let best=null,bd=1e9;for(const[id,d,r] of [['play',gd,1.35],['slurpB',sd,1.3],['pizB',pd,1.2],['cheatB',doorOpen||cheatOn||unlockT>=0?1e9:Math.hypot(P.x-1.35,P.z-(Z0+.3)),1.1]])if(started&&d<r&&d/r<bd){bd=d/r;best=id}
- if(best!==curAct){curAct=best;for(const id of ['play','slurpB','pizB','cheatB'])$(id).style.display=id===best?'block':'none'}
+ let best=null,bd=1e9;for(const[id,d,r] of [['play',gd,1.35],['slurpB',sd,1.3],['pizB',pd,1.2],['cheatB',doorOpen||cheatOn||unlockT>=0?1e9:Math.hypot(P.x-1.35,P.z-(Z0+.3)),1.1],['doorB',inMirror&&!door2Open?Math.hypot(P.x-DX,P.z-(ZF+.45)):1e9,1.1],['bikeB',riding?0:(inMirror&&door2Open?Math.hypot(P.x-tx.bike.position.x,P.z-tx.bike.position.z):1e9),riding?1:1.9]])if(started&&d<r&&d/r<bd){bd=d/r;best=id}
+ if(riding)best='bikeB';
+ if(best!==curAct){curAct=best;for(const id of ['play','slurpB','pizB','cheatB','doorB','bikeB'])$(id).style.display=id===best?'block':'none'}
  pizA+=((pizOpen?1:0)-pizA)*Math.min(1,dt*5);tx.pizzaLid.rotation.x=-1.95*(pizA<.5?2*pizA*pizA:1-Math.pow(-2*pizA+2,2)/2);
  if(hum)hum.gain.value=.018*Math.max(0,1-gd/3);
  strumT=Math.max(0,strumT-dt*1.5);tx.ampLight.material.color.setRGB(6+strumT*14,.4+strumT,.2);
@@ -919,7 +1071,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  if(started&&!fpsDone){fpsT+=dt;fpsN++;if(fpsT>4){fpsDone=true;if(fpsN/fpsT<24&&Q==='High'){Q='Low';applyQ();toast('Switched to Low quality for smoother movement')}}}
  requestAnimationFrame(frame)}
 applyQ();
-window.__dbg={P,setQ:q=>{Q=q;applyQ()},render:()=>composer.render(0.016)};
+window.__dbg={P,tx,get riding(){return riding},get spd(){return bikeSpd},openDoor2,toggleRide,keys,setQ:q=>{Q=q;applyQ()},render:()=>composer.render(0.016)};
 requestAnimationFrame(()=>{frame();$('go').textContent=isTouch?'Tap to enter':'Click to enter';window.__ready=true});
 }
 </script>
